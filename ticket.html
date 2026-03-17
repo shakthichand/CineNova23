@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>CineNova Ticket</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+body{
+    font-family:Arial;
+    margin:0;
+    background:linear-gradient(120deg,#ff416c,#ff4b2b,#1a2a6c,#00c6ff);
+    background-size:400% 400%;
+    animation:bg 10s infinite alternate;
+    color:white;
+    text-align:center;
+}
+@keyframes bg{
+0%{background-position:left}
+100%{background-position:right}
+}
+header{
+    font-size:38px;
+    padding:20px;
+    font-weight:bold;
+}
+.ticket{
+    background:white;
+    color:black;
+    width:350px;
+    margin:auto;
+    padding:20px;
+    border-radius:12px;
+    margin-top:30px;
+    box-shadow:0 0 15px rgba(0,0,0,0.4);
+}
+button{
+    padding:10px 20px;
+    background:#ff3366;
+    border:none;
+    border-radius:6px;
+    color:white;
+    cursor:pointer;
+    margin-top:15px;
+}
+</style>
+</head>
+<body>
+<header>🎟 CineNova Cinemas</header>
+<div class="ticket" id="ticketBox"></div>
+
+<script>
+let movie=localStorage.getItem("movie") || "Unknown Movie";
+let lang=localStorage.getItem("language") || "Unknown Language";
+let city=localStorage.getItem("city") || "Unknown City";
+let theatre=localStorage.getItem("theatre") || "Unknown Theatre";
+let time=localStorage.getItem("time") || "Unknown Time";
+let date=localStorage.getItem("date") || "Unknown Date";
+let seats=localStorage.getItem("seats") || "None";
+let tickets=localStorage.getItem("tickets") || "0";
+
+let price=tickets*150;
+let bookingID="CN"+Math.floor(Math.random()*100000);
+
+document.getElementById("ticketBox").innerHTML=
+`
+<h2>${movie}</h2>
+<p><b>Language:</b> ${lang}</p>
+<p><b>City:</b> ${city}</p>
+<p><b>Theatre:</b> ${theatre}</p>
+<p><b>Date:</b> ${date}</p>
+<p><b>Time:</b> ${time}</p>
+<p><b>Seats:</b> ${seats}</p>
+<p><b>Total Tickets:</b> ${tickets}</p>
+<p><b>Total Amount:</b> ₹${price}</p>
+<p><b>Booking ID:</b> ${bookingID}</p>
+<div id="qrcode"></div>
+<button onclick="download()">Download Ticket</button>
+`;
+
+new QRCode(document.getElementById("qrcode"),bookingID);
+
+function download(){
+let text=
+`CineNova Cinemas
+Booking ID: ${bookingID}
+Movie: ${movie}
+Language: ${lang}
+City: ${city}
+Theatre: ${theatre}
+Date: ${date}
+Time: ${time}
+Seats: ${seats}
+Tickets: ${tickets}
+Total Amount: ₹${price}
+Status: Confirmed
+`;
+let blob=new Blob([text],{type:"text/plain"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="CineNova_Ticket.txt";
+a.click();
+}
+</script>
+</body>
+</html>
+

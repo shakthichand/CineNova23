@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>CineNova Seat Booking</title>
+<style>
+body{
+    font-family:Arial;
+    margin:0;
+    background:linear-gradient(120deg,#ff416c,#ff4b2b,#1a2a6c,#00c6ff);
+    background-size:400% 400%;
+    animation:bg 10s infinite alternate;
+    color:white;
+    text-align:center;
+}
+@keyframes bg{
+0%{background-position:left}
+100%{background-position:right}
+}
+header{
+    font-size:38px;
+    padding:20px;
+    font-weight:bold;
+}
+.ticket-select{
+    margin-top:20px;
+}
+.seat-area{
+    margin-top:30px;
+}
+.seats{
+    display:grid;
+    grid-template-columns:repeat(8,50px);
+    gap:12px;
+    justify-content:center;
+    margin-top:20px;
+}
+.seat{
+    width:50px;
+    height:50px;
+    background:white;
+    color:black;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:bold;
+}
+.seat:hover{
+    background:#ddd;
+}
+.selected{
+    background:#00ff7f;
+}
+.summary{
+    margin-top:25px;
+    font-size:18px;
+}
+button,select{
+    padding:10px 15px;
+    border:none;
+    border-radius:6px;
+    margin-top:10px;
+    cursor:pointer;
+}
+button{
+    background:#ff3366;
+    color:white;
+    font-size:16px;
+}
+</style>
+</head>
+<body>
+<header>🎬 CineNova Seat Selection</header>
+<h2 id="movieTitle"></h2>
+
+<div class="ticket-select">
+<h3>Select Number of Tickets</h3>
+<select id="ticketCount">
+<option value="1">1 Ticket</option>
+<option value="2">2 Tickets</option>
+<option value="3">3 Tickets</option>
+<option value="4">4 Tickets</option>
+<option value="5">5 Tickets</option>
+<option value="6">6 Tickets</option>
+</select>
+</div>
+
+<div class="seat-area">
+<h3>Select Seats</h3>
+<div class="seats" id="seatGrid"></div>
+</div>
+
+<div class="summary" id="summary"></div>
+
+<script>
+window.onload = function(){
+let movie=localStorage.getItem("movie") || "Unknown Movie";
+let lang=localStorage.getItem("language") || "Unknown Language";
+document.getElementById("movieTitle").innerHTML=movie+" ("+lang+")";
+
+let selectedSeats=[];
+let seatGrid=document.getElementById("seatGrid");
+
+// create 40 seats
+for(let i=1;i<=40;i++){
+    let seat=document.createElement("div");
+    seat.className="seat";
+    seat.innerText=i;
+    seat.onclick=function(){ chooseSeat(seat,i); };
+    seatGrid.appendChild(seat);
+}
+
+function chooseSeat(el,seatNo){
+    let limit=parseInt(document.getElementById("ticketCount").value);
+    if(selectedSeats.includes(seatNo)){
+        selectedSeats=selectedSeats.filter(s=>s!==seatNo);
+        el.classList.remove("selected");
+    } else {
+        if(selectedSeats.length>=limit){
+            alert("You can only select "+limit+" seats");
+            return;
+        }
+        selectedSeats.push(seatNo);
+        el.classList.add("selected");
+    }
+    updateSummary();
+}
+
+function updateSummary(){
+    let tickets=parseInt(document.getElementById("ticketCount").value);
+    let price=tickets*150;
+    if(selectedSeats.length===0){
+        document.getElementById("summary").innerHTML="No seats selected";
+        return;
+    }
+    document.getElementById("summary").innerHTML=
+    `<h3>Selected Seats: ${selectedSeats.join(", ")}</h3>
+    <p>Total Tickets: ${tickets}</p>
+    <p>Total Price: ₹${price}</p>
+    <select id="payment">
+        <option>UPI</option>
+        <option>Debit Card</option>
+        <option>Credit Card</option>
+        <option>Net Banking</option>
+    </select>
+    <br>
+    <button onclick="confirmBooking()">Confirm Booking</button>`;
+}
+
+window.confirmBooking=function(){
+    if(selectedSeats.length===0){
+        alert("Please select at least one seat");
+        return;
+    }
+    localStorage.setItem("tickets",document.getElementById("ticketCount").value);
+    localStorage.setItem("seats",selectedSeats.join(","));
+    window.location="ticket.html";
+}
+
+}
+</script>
+</body>
+</html>
+
